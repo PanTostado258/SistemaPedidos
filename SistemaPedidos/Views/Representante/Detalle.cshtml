@@ -1,0 +1,147 @@
+﻿@model SistemaPedidos.Models.RepresentanteVentas
+
+@{
+    ViewData["Title"] = "Detalles del Representante";
+    var cumplimiento = Model.Cuota > 0 ? (Model.Ventas / Model.Cuota * 100) : 0;
+    var claseCumplimiento = cumplimiento >= 100 ? "success" : cumplimiento >= 80 ? "warning" : "danger";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-user-tie"></i> Detalles del Representante
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary">
+                                        <i class="fas fa-info-circle"></i> Información Personal
+                                    </h5>
+                                    <hr>
+                                    <p><strong>Número de Empleado:</strong> @Model.NumEmpl</p>
+                                    <p><strong>Nombre Completo:</strong> @Model.Nombre</p>
+                                    <p><strong>Edad:</strong> @Model.Edad años</p>
+                                    <p><strong>Cargo:</strong> @Model.Cargo</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title text-success">
+                                        <i class="fas fa-chart-bar"></i> Información de Ventas
+                                    </h5>
+                                    <hr>
+                                    <p><strong>Fecha de Contrato:</strong> @Model.FechaContrato.ToShortDateString()</p>
+                                    <p><strong>Cuota Asignada:</strong> @Model.Cuota.ToString("C")</p>
+                                    <p><strong>Ventas Realizadas:</strong> @Model.Ventas.ToString("C")</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Indicador de Cumplimiento -->
+                    <div class="card mb-3">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">
+                                <i class="fas fa-target"></i> Cumplimiento de Meta
+                            </h5>
+                            <div class="progress mb-3" style="height: 30px;">
+                                <div class="progress-bar bg-@claseCumplimiento progress-bar-striped progress-bar-animated"
+                                     role="progressbar"
+                                     style="width: @Math.Min(cumplimiento, 100)%"
+                                     aria-valuenow="@cumplimiento"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                    @cumplimiento.ToString("F1")%
+                                </div>
+                            </div>
+                            <h3 class="text-@claseCumplimiento">
+                                @cumplimiento.ToString("F1")% de Cumplimiento
+                                @if (cumplimiento >= 100)
+                                {
+                                    <i class="fas fa-trophy text-warning"></i>
+                                }
+                            </h3>
+                            <p class="text-muted">
+                                @if (cumplimiento >= 100)
+                                {
+                                    <span class="badge bg-success">¡Meta Superada!</span>
+                                }
+                                else if (cumplimiento >= 80)
+                                {
+                                    <span class="badge bg-warning">Cerca de la Meta</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Requiere Mejora</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Estadísticas Adicionales -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card bg-primary text-white text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-calendar-alt fa-2x mb-2"></i>
+                                    <h5>@((DateTime.Today - Model.FechaContrato).Days) días</h5>
+                                    <small>En la empresa</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-info text-white text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-money-bill-wave fa-2x mb-2"></i>
+                                    <h5>@((Model.Ventas - Model.Cuota).ToString("C"))</h5>
+                                    <small>Diferencia vs Meta</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-success text-white text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-percent fa-2x mb-2"></i>
+                                    <h5>@(Model.Cuota > 0 ? (Model.Ventas / Model.Cuota * 100).ToString("F1") : "0")%</h5>
+                                    <small>Eficiencia</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acciones -->
+                    <div class="text-center mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Volver al Listado
+                        </a>
+                        <a asp-action="Crear" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Nuevo Representante
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        @@media print {
+            .btn, .card-header, nav, footer {
+                display: none !important;
+            }
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+}
